@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Computer Centre Portal</title>
+    <style>
+        :root { --blue: #1a73e8; --dark: #202124; --gray: #f8f9fa; }
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background: var(--gray); color: var(--dark); }
+        
+        /* Header & Navigation */
+        header { background: var(--blue); color: white; padding: 20px; text-align: center; }
+        nav { display: flex; background: white; border-bottom: 1px solid #ddd; }
+        nav button { flex: 1; padding: 15px; border: none; background: none; font-weight: bold; cursor: pointer; }
+        nav button.active { border-bottom: 3px solid var(--blue); color: var(--blue); }
+
+        .content { padding: 15px; }
+        .hidden { display: none; }
+
+        /* Course Cards */
+        .card { background: white; border-radius: 8px; padding: 15px; margin-bottom: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .price-tag { color: #2e7d32; font-weight: bold; font-size: 1.1rem; }
+        
+        /* Form Styling */
+        input, select { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        .btn-primary { width: 100%; background: var(--blue); color: white; border: none; padding: 15px; border-radius: 5px; font-size: 16px; font-weight: bold; }
+        
+        /* Registration List */
+        .reg-item { background: #fff; padding: 10px; border-left: 5px solid var(--blue); margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Tech-Core Computer Centre</h1>
+    <p>Empowering Your Future</p>
+</header>
+
+<nav>
+    <button id="btnCourses" class="active" onclick="showTab('courses')">Courses</button>
+    <button id="btnEnroll" onclick="showTab('enroll')">Enrollment</button>
+</nav>
+
+<div class="content">
+    <div id="tabCourses">
+        <h3>Our Programs</h3>
+        <div class="card">
+            <strong>Web Development Masterclass</strong>
+            <p>HTML, CSS, JS & React</p>
+            <div class="price-tag">$299 / 3 Months</div>
+        </div>
+        <div class="card">
+            <strong>Python for Data Science</strong>
+            <p>Automation and Analytics</p>
+            <div class="price-tag">$350 / 4 Months</div>
+        </div>
+        <div class="card">
+            <strong>Basic Computer Office</strong>
+            <p>Word, Excel, PowerPoint</p>
+            <div class="price-tag">$150 / 2 Months</div>
+        </div>
+    </div>
+
+    <div id="tabEnroll" class="hidden">
+        <div class="card">
+            <h3>Student Registration</h3>
+            <input type="text" id="studentName" placeholder="Full Name">
+            <select id="courseSelect">
+                <option value="Web Dev">Web Development</option>
+                <option value="Python">Python</option>
+                <option value="Office">Basic Office</option>
+            </select>
+            <button class="btn-primary" onclick="registerStudent()">Submit Enrollment</button>
+        </div>
+
+        <h3>Recent Registrations</h3>
+        <div id="registrationList"></div>
+    </div>
+</div>
+
+<script>
+    // Tab Switching Logic
+    function showTab(tabName) {
+        document.getElementById('tabCourses').classList.toggle('hidden', tabName !== 'courses');
+        document.getElementById('tabEnroll').classList.toggle('hidden', tabName !== 'enroll');
+        document.getElementById('btnCourses').classList.toggle('active', tabName === 'courses');
+        document.getElementById('btnEnroll').classList.toggle('active', tabName === 'enroll');
+    }
+
+    // Data Management
+    let students = JSON.parse(localStorage.getItem('centreStudents')) || [];
+
+    function registerStudent() {
+        const name = document.getElementById('studentName').value;
+        const course = document.getElementById('courseSelect').value;
+
+        if(!name) return alert("Please enter student name");
+
+        const student = { name, course, date: new Date().toLocaleDateString() };
+        students.push(student);
+        localStorage.setItem('centreStudents', JSON.stringify(students));
+        
+        document.getElementById('studentName').value = '';
+        renderStudents();
+        alert("Registration Successful!");
+    }
+
+    function renderStudents() {
+        const list = document.getElementById('registrationList');
+        list.innerHTML = students.map(s => `
+            <div class="reg-item">
+                <strong>${s.name}</strong><br>
+                <span>Course: ${s.course}</span><br>
+                <small>Enrolled on: ${s.date}</small>
+            </div>
+        `).reverse().join('');
+    }
+
+    // Load data on start
+    renderStudents();
+</script>
+
+</body>
+</html>
